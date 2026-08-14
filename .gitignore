@@ -1,0 +1,39 @@
+# Rust / Cargo
+/target
+**/*.rs.bk
+*.pdb
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+logs/
+
+# Databases
+*.db
+*.duckdb
+*.sqlite
+*.sqlite3
+
+# Local AI models & assets
+/models/*
+!/models/.gitkeep
+*.onnx
+*.gguf
+*.safetensors
+*.bin
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
