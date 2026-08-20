@@ -11,30 +11,34 @@ It is designed around a simple idea:
 
 Gulag provides that runtime.
 
-The first and primary use case of Gulag is a powerful **AI assistant for developers** — a local assistant capable of understanding the user's environment, interacting with the operating system, using AI models, executing tools, creating workflows, tracking developer activity, and adapting its behavior based on the user's projects and context.
+The primary goal of Gulag is to build a powerful **personal AI system for developers** — a local system capable of understanding the user's environment, interacting with the operating system, executing tools, using AI models, creating workflows, tracking activity, and adapting its behavior based on projects and context.
 
-However, the architecture is intentionally not limited to developer assistance.
+The architecture is intentionally broader than developer assistance.
 
 ---
 
-## ✨ Vision
+# Vision
 
-Most AI assistants today look roughly like this:
+Most AI assistants are structured approximately like this:
 
 ```text
 User
-  │
-  ▼
+ │
+ ▼
 LLM
-  │
-  ▼
+ │
+ ▼
 Tools
-  │
-  ▼
+ │
+ ▼
 Response
-````
+```
 
-Gulag takes a different approach:
+Gulag takes a different approach.
+
+The LLM is not the center of the system.
+
+The **Runtime** is.
 
 ```text
                          ┌─────────────────────┐
@@ -45,12 +49,14 @@ Gulag takes a different approach:
                          ┌─────────────────────┐
                          │    GULAG RUNTIME    │
                          │                     │
-                         │  Dynamic Execution  │
-                         │  Tool Discovery     │
-                         │  Capabilities      │
-                         │  Events             │
-                         │  Context            │
-                         │  Lifecycle          │
+                         │ Tool Discovery      │
+                         │ Capabilities        │
+                         │ Execution            │
+                         │ Lifecycle            │
+                         │ Events               │
+                         │ Context              │
+                         │ Scheduling           │
+                         │ Communication       │
                          └──────────┬──────────┘
                                     │
               ┌─────────────────────┼─────────────────────┐
@@ -65,43 +71,43 @@ Gulag takes a different approach:
                          ┌──────────▼──────────┐
                          │     AI / MODELS     │
                          │ LLM │ Vision │ STT  │
-                         └──────────┬──────────┘
-                                    │
-                         ┌──────────▼──────────┐
-                         │   USER KNOWLEDGE    │
-                         │ Projects │ Context  │
-                         │ Memory   │ Patterns  │
                          └─────────────────────┘
 ```
 
-The LLM is **not the system**.
+The fundamental distinction is:
 
-The LLM is one of the capabilities available to the system.
+```text
+LLM = capability
+
+Runtime = system
+```
 
 ---
 
-# 🧠 What is Gulag?
+# What is Gulag?
 
 Gulag is a **Dynamic Local-First Intelligent Runtime**.
 
-Its job is to provide a stable execution environment where capabilities can be:
+Its job is to provide a stable environment where capabilities can be:
 
-* discovered
-* installed
-* registered
-* composed
-* executed
-* monitored
-* stopped
-* restarted
-* replaced
-* combined into workflows
+```text
+discovered
+installed
+registered
+resolved
+composed
+executed
+monitored
+stopped
+restarted
+replaced
+```
 
-without requiring changes to the core runtime.
+without requiring changes to the Runtime itself.
 
-The runtime does not need to know what a specific tool actually does.
+The Runtime does not need to know how a particular Tool works.
 
-It only needs to understand its **contract**.
+It only understands the Tool's contract.
 
 For example:
 
@@ -109,36 +115,38 @@ For example:
 vision.face_identity
 system.screen_lock
 developer.activity
-external.notion.write
-llm.reasoning
 filesystem.read
+filesystem.write
+llm.reasoning
+external.notion.write
 ```
 
-These are capabilities.
+These are **capabilities**.
 
-A tool provides capabilities.
+A Tool provides capabilities.
 
-Another tool may require capabilities.
+Another Tool can require capabilities.
 
-The runtime resolves the relationship.
+The Runtime resolves those relationships.
 
 ---
 
-# 🧩 Everything is a Tool
+# Everything is a Tool
 
 One of the fundamental architectural decisions in Gulag is:
 
-> **Tool, Agent and Workflow are the same fundamental runtime entity.**
+> **Tool, Agent, and Workflow are the same fundamental runtime entity.**
 
-They differ in behavior, not in their fundamental identity.
+They differ in behavior, not in their fundamental runtime identity.
 
-## Simple Tool
+## Tool
 
 A normal capability provider.
 
 Examples:
 
 ```text
+system.info
 system.screen_lock
 filesystem
 calendar
@@ -148,11 +156,9 @@ github
 notion
 ```
 
----
-
 ## AI Tool
 
-A tool powered by an AI model or algorithm.
+A Tool powered by an AI model or algorithm.
 
 Examples:
 
@@ -165,11 +171,15 @@ embedding
 llm
 ```
 
----
-
 ## Agent
 
-An Agent is a Tool that uses an LLM or reasoning engine to perform a more complex task.
+An Agent is a Tool that uses reasoning capabilities.
+
+Conceptually:
+
+```text
+Agent = Tool + Reasoning
+```
 
 Examples:
 
@@ -180,13 +190,17 @@ research-agent
 productivity-agent
 ```
 
-An Agent may use other Tools and Agents.
-
----
+An Agent can use other Tools through capabilities.
 
 ## Workflow
 
-A Workflow is a Tool that represents a dynamic sequence or graph of operations.
+A Workflow is a Tool that composes other capabilities.
+
+Conceptually:
+
+```text
+Workflow = Tool + Composition
+```
 
 For example:
 
@@ -203,233 +217,243 @@ Notion
 Daily Report
 ```
 
-A Workflow may contain:
-
-* Tools
-* Agents
-* Events
-* Conditions
-* Timers
-* Parallel branches
-* Loops
-* LLM decisions
+The Runtime does not need a separate execution model for Agents and Workflows.
 
 ---
 
-# 🔌 Dynamic Architecture
+# Core Architectural Principle
 
-Gulag is designed for an effectively unlimited number of capabilities.
+The most important rule in Gulag is:
 
-Adding a new tool should not require modifying the runtime.
+> **The Runtime owns orchestration. Tools own behavior.**
+
+The Runtime knows:
+
+```text
+Tool identity
+Tool version
+Tool type
+Capabilities
+Dependencies
+Lifecycle
+Execution contract
+Health
+Configuration
+```
+
+The Runtime does **not** know:
+
+```text
+How face recognition works
+How an LLM works
+How Telegram works
+How VSCode activity is detected
+How Notion works
+How speech recognition works
+How a browser integration works
+```
+
+Those are Tool implementation details.
+
+---
+
+# Dynamic Architecture
+
+Adding a new Tool should not require modifying the Runtime.
 
 Conceptually:
 
 ```text
-                 Gulag Runtime
-                      │
-          ┌───────────┼───────────┐
-          │           │           │
-          ▼           ▼           ▼
-       Tool A      Tool B      Tool C
-          │           │           │
-          └───────────┼───────────┘
-                      │
-                 Capability
-                    Graph
-                      │
-          ┌───────────┼───────────┐
-          ▼           ▼           ▼
-       Agent A    Workflow B    Agent C
+                    GULAG RUNTIME
+                          │
+             ┌────────────┼────────────┐
+             │            │            │
+             ▼            ▼            ▼
+          Tool A        Tool B       Tool C
+             │            │            │
+             └────────────┼────────────┘
+                          │
+                    Capability Graph
+                          │
+             ┌────────────┼────────────┐
+             ▼            ▼            ▼
+          Agent A      Workflow B    Agent C
 ```
 
-A new capability can simply be introduced as another Tool.
+A new capability is introduced by adding a Tool that provides it.
+
+The Runtime remains unchanged.
 
 ---
 
-# 🧱 Core Architectural Principles
+# Core Runtime
 
-## 1. Dynamic Runtime
+The Runtime is the stable control plane of Gulag.
 
-The runtime must not contain hard-coded knowledge about every feature.
-
-Instead:
+Its responsibilities include:
 
 ```text
-Install
-   ↓
-Discover
-   ↓
-Register
-   ↓
-Resolve
-   ↓
-Execute
+Tool Discovery
+Tool Registry
+Capability Resolution
+Dependency Resolution
+Execution
+Lifecycle Management
+Event Dispatch
+Messaging
+Configuration
+Health Monitoring
+Scheduling
+Runtime Context
 ```
+
+The Runtime does not contain business logic for individual Tools.
 
 ---
 
-## 2. Decoupled Tools
+# Core Architecture
 
-Tools must never depend directly on concrete implementations of other tools.
-
-Bad:
+The Core Runtime is implemented in **Go**.
 
 ```text
-SafeLock → InsightFace
+                    ┌──────────────────────┐
+                    │    GULAG CORE        │
+                    │        Go            │
+                    └──────────┬───────────┘
+                               │
+       ┌───────────────────────┼────────────────────────┐
+       │                       │                        │
+       ▼                       ▼                        ▼
+ ┌──────────┐          ┌──────────────┐          ┌──────────┐
+ │ Registry │          │ Capabilities │          │Lifecycle │
+ └──────────┘          └──────────────┘          └──────────┘
+       │                       │                        │
+       └───────────────────────┼────────────────────────┘
+                               │
+                      ┌────────▼────────┐
+                      │ Execution Engine│
+                      └────────┬────────┘
+                               │
+                ┌──────────────┼──────────────┐
+                ▼              ▼              ▼
+              Tools          Agents       Workflows
 ```
 
-Good:
+Go was selected for the Core because the Runtime is primarily a systems/orchestration problem involving:
+
+* concurrency
+* process management
+* IPC
+* networking
+* service integration
+* scheduling
+* observability
+* cross-platform system integration
+
+The Core does not require Rust-specific guarantees to fulfill these responsibilities.
+
+---
+
+# Rust and the Desktop UI
+
+Rust remains part of Gulag.
+
+However, Rust is **not the Core Runtime language**.
+
+The desktop UI is planned to use **Slint + Rust**.
+
+The relationship is:
 
 ```text
-SafeLock → vision.face_identity
+┌──────────────────────┐
+│    Rust / Slint UI   │
+└──────────┬───────────┘
+           │
+           │ Runtime API
+           ▼
+┌──────────────────────┐
+│      Go Runtime      │
+└──────────────────────┘
 ```
 
-The runtime finds the provider.
+The UI is a client of the Runtime.
 
-This allows the implementation of a capability to change without changing consumers.
+The Runtime must never depend on Slint.
+
+This keeps the UI replaceable.
+
+Future clients may include:
+
+```text
+Rust / Slint Desktop UI
+CLI
+Web UI
+Mobile Application
+IDE Integration
+```
 
 ---
 
-## 3. Capability-Based Composition
+# Polyglot Architecture
 
-Tools expose capabilities.
+Gulag is intentionally polyglot.
 
-Example:
+The Core language and Tool implementation language are independent.
 
-```yaml
-provides:
-  - vision.face_identity
+A Tool may be implemented in:
 
-requires:
-  - vision.face_detection
+```text
+Go
+Rust
+Python
+C/C++
+External executable
 ```
 
-Another implementation may provide the same capability:
-
-```yaml
-provides:
-  - vision.face_identity
-```
-
-The runtime can select the appropriate provider.
-
----
-
-## 4. LLM Is Optional
-
-Gulag must remain operational even when no LLM is available.
+provided that it follows the Gulag Tool contract.
 
 For example:
 
 ```text
-LLM                     ❌
-Safe Lock               ✅
-Activity Tracking       ✅
-Screen Lock             ✅
-Scheduler               ✅
-OS Integration          ✅
-Local Workflows         ✅
-Vision                  ✅
+                    GULAG RUNTIME
+                          │
+          ┌───────────────┼────────────────┐
+          │               │                │
+          ▼               ▼                ▼
+      Go Tool         Rust Tool       Python Tool
+          │               │                │
+          └───────────────┼────────────────┘
+                          │
+                    Tool Contract
 ```
 
-AI enhances Gulag.
+This is important for AI workloads.
 
-AI does not define Gulag.
-
----
-
-## 5. Failure Isolation
-
-A failing component must not bring down the entire system.
-
-Example:
+For example:
 
 ```text
-Telegram Tool       ❌
-        │
-        ├── Runtime  ✅
-        ├── SafeLock ✅
-        ├── Activity ✅
-        └── UI       ✅
+Vision
+   └── Python
+
+Local OS Tool
+   └── Go
+
+High-performance native Tool
+   └── Rust
+
+External Integration
+   └── Go / Python / Rust
 ```
 
-Tools should have independent lifecycle and health states.
+The Runtime does not care which language implements the Tool.
 
 ---
 
-## 6. Local-First
+# Tool Contract
 
-The majority of operations happen on the user's machine.
+Every Tool exposes a runtime contract.
 
-The client owns:
-
-* operating-system interaction
-* files
-* cameras
-* microphone
-* local models
-* tools
-* agents
-* workflows
-* user context
-* local knowledge
-* analytics
-
-A remote server is optional infrastructure, not the brain of the system.
-
----
-
-# ⚙️ Runtime Architecture
-
-At the center of Gulag is the Runtime.
-
-```text
-                     ┌───────────────────┐
-                     │    GULAG RUNTIME  │
-                     └─────────┬─────────┘
-                               │
-      ┌────────────────────────┼────────────────────────┐
-      │                        │                        │
-      ▼                        ▼                        ▼
- ┌──────────┐            ┌─────────────┐          ┌──────────┐
- │ Registry │            │ Capabilities│          │ Lifecycle│
- └──────────┘            └─────────────┘          └──────────┘
-      │                        │                        │
-      └────────────────────────┼────────────────────────┘
-                               │
-                     ┌─────────▼─────────┐
-                     │ Execution Engine  │
-                     └─────────┬─────────┘
-                               │
-            ┌──────────────────┼──────────────────┐
-            ▼                  ▼                  ▼
-          Tools             Agents            Workflows
-```
-
-The Runtime is responsible for:
-
-* Tool discovery
-* Tool registry
-* Capability registry
-* Dependency resolution
-* Lifecycle management
-* Execution
-* Event dispatch
-* Scheduling
-* Context propagation
-* Health monitoring
-* Configuration
-* Inter-process communication
-
-It is **not** responsible for implementing the actual business logic of individual tools.
-
----
-
-# 🧬 Tool Contract
-
-Every Tool exposes a manifest describing its runtime contract.
-
-Example:
+Conceptually:
 
 ```yaml
 id: vision.face_identity
@@ -441,7 +465,6 @@ version: 1.0.0
 type: tool
 
 runtime:
-  language: rust
   mode: process
 
 provides:
@@ -457,115 +480,233 @@ config:
   model_path: models/face.onnx
 ```
 
-The manifest allows the runtime to understand the Tool without knowing its internal implementation.
+The Runtime uses this metadata for:
+
+```text
+Discovery
+Registration
+Dependency Resolution
+Lifecycle
+Execution
+Health
+Configuration
+```
+
+It does not need to understand the Tool's internal implementation.
 
 ---
 
-# 🔗 Capability Resolution
+# Capability System
 
-Consider Safe Lock.
+Capabilities are stable contracts between Tools.
 
-Safe Lock does not know which face recognition implementation is installed.
+Examples:
 
-It only requires:
+```text
+system.info
+system.screen_lock
+filesystem.read
+filesystem.write
+vision.face_detection
+vision.face_identity
+activity.vscode
+activity.browser
+speech.to_text
+llm.reasoning
+```
+
+A Tool can:
+
+```text
+provide capabilities
+require capabilities
+optionally require capabilities
+```
+
+For example:
+
+```text
+Safe Lock
+
+requires:
+    vision.face_identity
+    system.screen_lock
+```
+
+The Safe Lock Tool does not depend on:
+
+```text
+InsightFace
+ONNX
+DeepFace
+OpenCV
+```
+
+It depends on:
 
 ```text
 vision.face_identity
 ```
 
-The runtime resolves it:
-
-```text
-                  Safe Lock
-                      │
-                      │ requires
-                      ▼
-             vision.face_identity
-                      │
-          ┌───────────┼───────────┐
-          ▼           ▼           ▼
-     InsightFace   ONNX Model   Custom Model
-```
-
-This allows capabilities to be replaced independently.
+The Runtime chooses the provider.
 
 ---
 
-# 📡 Messaging
+# Capability Resolution
 
-Gulag uses an abstraction over inter-process communication.
-
-Tools do **not** communicate directly through NATS.
-
-Instead:
+Multiple Tools can provide the same capability.
 
 ```text
-Tool
- │
- ▼
-Gulag SDK
- │
- ▼
-Runtime API
- │
- ▼
-Messaging Layer
- │
- ▼
-NATS
+vision.face_identity
+        │
+        ├── InsightFace Provider
+        ├── ONNX Provider
+        └── Custom Provider
 ```
 
-NATS is therefore a transport mechanism, not the Tool API.
+A consumer only sees:
 
-This distinction is important.
+```text
+vision.face_identity
+```
 
-A Tool should never need to know:
+This makes providers replaceable.
 
-* NATS subjects
-* NATS connections
-* NATS servers
-* NATS topology
+Future provider-selection policies may consider:
 
-The runtime decides how communication is transported.
+```text
+version
+priority
+health
+availability
+platform
+performance
+configuration
+```
 
 ---
 
-# 🧵 In-Process and Out-of-Process Tools
+# Registry
 
-Not every Tool needs its own process.
+The Registry is responsible for discovery and metadata.
 
-Lightweight tools may run inside the runtime:
-
-```text
-Runtime
- ├── Scheduler
- ├── Workflow Engine
- ├── Configuration
- └── Lightweight Tools
-```
-
-Heavy or isolated components can run independently:
+It handles:
 
 ```text
-Runtime
- │
- ├── Vision Process
- ├── Speech Process
- ├── LLM Process
- └── External Integrations
+Register Tool
+Unregister Tool
+Find Tool
+List Tools
+Find Capability Providers
+Check Capability Availability
+Detect Duplicate Tool IDs
+Expose Tool Metadata
 ```
 
-The Tool API remains the same.
+The Registry does **not** execute Tools.
 
-This allows Gulag to remain lightweight while supporting expensive AI workloads.
+This separation is intentional:
+
+```text
+Registry
+    │
+    └── What exists?
+
+Execution Engine
+    │
+    └── What runs?
+```
+
+The first implementation will use in-memory state.
+
+Persistent Tool metadata can be added later.
 
 ---
 
-# 🛡️ Runtime Isolation
+# Dependency Resolution
 
-A failed Tool should be isolated from the rest of the system.
+Tools depend on capabilities rather than concrete Tool IDs.
 
-Tool lifecycle:
+Example:
+
+```text
+SafeLock
+    │
+    ├── vision.face_identity
+    └── system.screen_lock
+```
+
+The Runtime resolves:
+
+```text
+SafeLock
+   │
+   ├── vision.face_identity
+   │       └── Face Identity Provider
+   │
+   └── system.screen_lock
+           └── OS Lock Provider
+```
+
+The resolver must eventually support:
+
+```text
+Dependency Graphs
+Version Constraints
+Optional Dependencies
+Multiple Providers
+Provider Selection
+Missing Dependency Detection
+Circular Dependency Detection
+```
+
+The initial implementation should remain deterministic and small.
+
+---
+
+# Execution Engine
+
+Registration and execution are separate concepts.
+
+```text
+Registry
+   │
+   └── discovers Tools
+
+Execution Engine
+   │
+   └── executes Tools
+```
+
+The Runtime should support operations conceptually similar to:
+
+```text
+Execute Tool
+Execute Capability
+```
+
+The execution boundary must support structured input and output.
+
+The Runtime should not force every Tool into a rigid compile-time schema because Tools are dynamically extensible.
+
+At the same time, the Core should preserve typed runtime concepts such as:
+
+```text
+Tool ID
+Capability ID
+Execution ID
+Correlation ID
+Errors
+Lifecycle State
+```
+
+---
+
+# Lifecycle
+
+Lifecycle management belongs to the Runtime.
+
+A Tool may move through states such as:
 
 ```text
 DISCOVERED
@@ -582,121 +723,350 @@ DEGRADED
     ↓
 FAILED
     ↓
-RESTARTING
+STOPPING
     ↓
-RUNNING
+STOPPED
 ```
 
-The runtime should support:
+The Runtime should eventually support:
 
-* start
-* stop
-* restart
-* health check
-* crash detection
-* graceful shutdown
-* dependency-aware startup
-* dependency-aware shutdown
+```text
+Start
+Stop
+Restart
+Health Check
+Crash Detection
+Graceful Shutdown
+Dependency-aware Startup
+Dependency-aware Shutdown
+```
+
+This is particularly important for out-of-process Tools.
 
 ---
 
-# 🤖 Agents
+# In-Process and Out-of-Process
 
-Agents are runtime-native components.
+Gulag supports both execution models.
 
-An Agent typically consists of:
+Lightweight components may run inside the Runtime:
+
+```text
+Go Runtime
+ ├── Scheduler
+ ├── Event Bus
+ ├── Configuration
+ └── Lightweight Tools
+```
+
+Heavy or isolated components can run as separate processes:
+
+```text
+Go Runtime
+ │
+ ├── Vision Process
+ ├── Speech Process
+ ├── LLM Process
+ └── External Integration Process
+```
+
+The Tool contract remains the same.
+
+The Runtime owns the execution mode.
+
+---
+
+# Messaging
+
+Messaging is a Runtime abstraction.
+
+Tools must not directly depend on a specific transport such as NATS.
+
+The architecture is:
+
+```text
+Tool
+ │
+ ▼
+Tool SDK / Contract
+ │
+ ▼
+Runtime
+ │
+ ▼
+Messaging Abstraction
+ │
+ ├── In-Process
+ ├── Unix Socket / IPC
+ └── NATS
+```
+
+NATS is therefore a **transport implementation**, not the Tool API.
+
+The Core Runtime must be able to run without NATS.
+
+---
+
+# Event System
+
+Events are generic and Runtime-owned.
+
+Example:
+
+```text
+tool.started
+tool.stopped
+tool.failed
+activity.vscode.started
+vision.face.detected
+system.locked
+```
+
+The Runtime does not hard-code application-specific events.
+
+An Event contains concepts such as:
+
+```text
+Event Name
+Timestamp
+Source
+Correlation ID
+Causation ID
+Structured Payload
+```
+
+Multiple consumers may subscribe to the same event.
+
+For example:
+
+```text
+activity.vscode.started
+           │
+     ┌─────┼─────┐
+     │     │     │
+     ▼     ▼     ▼
+ Storage  Agent  Workflow
+```
+
+---
+
+# SDK
+
+The SDK is the primary interface between Tools and the Runtime.
+
+A Tool should be able to use the SDK for:
+
+```text
+Execution Context
+Events
+Capability Requests
+Configuration
+Health Reporting
+Logging
+Runtime Services
+```
+
+A Tool should not access Runtime internals directly.
+
+The SDK protects the Runtime boundary.
+
+---
+
+# Storage
+
+Storage is a separate abstraction.
+
+The Runtime should not initially be tightly coupled to a specific database.
+
+Potential future storage implementations include:
+
+```text
+Filesystem
+SQLite
+DuckDB
+Embedded databases
+Remote storage
+```
+
+DuckDB is particularly suitable for analytical data such as:
+
+```text
+Activity
+Telemetry
+Workflow Execution
+Tool Events
+Agent Events
+```
+
+Large artifacts should remain filesystem/object-storage concerns.
+
+---
+
+# Installer and Application
+
+The Runtime is part of an actual user-facing application.
+
+The long-term application architecture is:
+
+```text
+                 Gulag Application
+                        │
+             ┌──────────┴──────────┐
+             │                     │
+       Desktop UI             Go Runtime
+       Rust / Slint                │
+                                   │
+                      ┌────────────┼────────────┐
+                      ▼            ▼            ▼
+                   Tools        Storage      Services
+```
+
+The installer/application layer is responsible for things such as:
+
+```text
+Installation
+Runtime startup
+Component discovery
+Configuration
+Updates
+Optional component installation
+Model management
+Process supervision
+Application shutdown
+```
+
+It must not turn the Runtime into a UI-specific component.
+
+---
+
+# Low-Level and System Integration
+
+Gulag's Core may need to interact with the operating system.
+
+Examples:
+
+```text
+Process Management
+File System
+Signals
+Environment
+CPU / Memory
+Application Detection
+Screen Lock
+System Services
+IPC
+Network Interfaces
+```
+
+These are considered **system integration capabilities**.
+
+They are not special cases inside the Runtime.
+
+For example:
+
+```text
+system.process.list
+system.screen_lock
+system.info
+filesystem.read
+```
+
+can be normal Tool capabilities.
+
+Go can implement many of these directly through its standard library and platform APIs.
+
+Rust may still be used for specialized native components where it provides a concrete advantage, but Rust is not required for the Core architecture.
+
+---
+
+# Agents
+
+Agents are Runtime-native Tools.
+
+Conceptually:
 
 ```text
 Agent
  │
+ ├── Reasoning
  ├── LLM
  ├── Context
  ├── Memory
  ├── Tools
- ├── Reasoning
  └── Execution
 ```
 
-For example:
+Example:
 
 ```text
 Coding Agent
  │
  ├── LLM
- ├── Project Knowledge
- ├── Git Tool
- ├── Filesystem Tool
- ├── Terminal Tool
- ├── Code Search Tool
+ ├── Git
+ ├── Filesystem
+ ├── Terminal
+ ├── Code Search
  └── Test Runner
 ```
 
-Agents should not bypass the Runtime to interact with tools.
+Agents must access other capabilities through the Runtime.
+
+They must not bypass the Runtime.
 
 ---
 
-# 🔄 Dynamic Workflows
+# Workflows
 
-Workflows allow Gulag to compose capabilities dynamically.
+Workflows are Tools that compose capabilities.
 
-Example user request:
-
-> When I work on VSCode, track my time and send it to Notion.
-
-The system may create:
+Example:
 
 ```text
 VSCode Activity
        │
        ▼
-activity.vscode.started
-       │
-       ▼
 Activity Timer
        │
        ▼
-Notion Integration
+Daily Summary
+       │
+       ▼
+Notion
 ```
 
-More complex workflows can contain parallel execution:
+A workflow may eventually support:
 
 ```text
-                    Event
-                      │
-          ┌───────────┼───────────┐
-          ▼           ▼           ▼
-       Activity     LLM         Timer
-          │           │           │
-          ▼           ▼           ▼
-        Store      Analyze      Notify
-          │           │           │
-          └───────────┼───────────┘
-                      ▼
-                   Report
+Events
+Conditions
+Branches
+Loops
+Timers
+Parallel Execution
+Agent Decisions
+Retries
+Failure Handling
 ```
 
-The workflow engine must support dynamic composition rather than relying on hard-coded flows.
+The Workflow Engine remains a Runtime capability rather than becoming a completely separate platform.
 
 ---
 
-# 🧠 Knowledge System
+# Knowledge
 
-Gulag maintains contextual knowledge about the user.
-
-Potential entities include:
+Gulag will eventually maintain contextual knowledge about:
 
 ```text
 User
-Project
-Repository
-Technology
-Programming Language
-Tool
-Agent
-Workflow
-Task
-Preference
-Activity Pattern
+Projects
+Repositories
+Technologies
+Tools
+Agents
+Workflows
+Tasks
+Preferences
+Activity Patterns
 ```
 
 For example:
@@ -710,121 +1080,100 @@ User
  │      ├── ClickHouse
  │      └── Svelte
  │
- ├── Project: Gulag
- │      ├── Rust
- │      ├── Slint
- │      └── ONNX
- │
- └── Preferences
-        ├── preferred_tools
-        └── work_patterns
+ └── Project: Gulag
+        ├── Go
+        ├── Rust / Slint
+        └── AI Tools
 ```
 
-This knowledge can influence:
+Knowledge is an upper-level system.
 
-* agent behavior
-* tool selection
-* workflow generation
-* LLM context
-* recommendations
-* automation
+It must not make the Core Runtime dependent on an LLM or vector database.
 
 ---
 
-# 💾 Storage
+# LLM Is Optional
 
-Gulag follows a local-first storage model.
+This is a hard architectural requirement.
 
-## DuckDB
-
-DuckDB is intended for structured analytical data such as:
+Gulag must remain functional without:
 
 ```text
-activity events
-application usage
-network telemetry
-workflow executions
-tool events
-agent executions
+LLM
+Internet
+Cloud APIs
+Remote Server
+NATS
 ```
 
-## Filesystem
-
-Used for:
+For example:
 
 ```text
-AI models
-images
-audio
-large artifacts
-tool data
+LLM                    ❌
+Safe Lock              ✅
+Activity Tracking      ✅
+Screen Lock            ✅
+Scheduler              ✅
+OS Integration         ✅
+Local Workflow         ✅
+System Information     ✅
 ```
 
-## Knowledge Store
+AI enhances the system.
 
-Used for:
-
-```text
-user knowledge
-project knowledge
-relationships
-long-term context
-```
-
-The storage layer remains abstracted from individual Tools.
+AI does not define the system.
 
 ---
 
-# 🖥️ User Interfaces
+# Local-First
 
-The Runtime is independent from any specific UI.
+The user's machine is the primary execution environment.
 
-The first desktop UI is planned with **Slint**.
-
-Possible future clients include:
+The local Runtime owns:
 
 ```text
-Desktop UI
-CLI
-Mobile App
-Web UI
-IDE Extension
+Tools
+Agents
+Workflows
+Models
+Files
+OS Integration
+User Context
+Local Knowledge
+Activity
+Local Events
 ```
 
-Conceptually:
+A remote server is optional infrastructure.
+
+The system must continue working when:
 
 ```text
-                   Gulag Runtime
-                         │
-                ┌────────┼────────┐
-                ▼        ▼        ▼
-             Slint      CLI     Mobile
-                │                 │
-                └───────┬─────────┘
-                        ▼
-                      User
+Internet is unavailable
+Server is unavailable
+LLM is unavailable
+Remote services are unavailable
 ```
-
-Multiple UIs can coexist.
 
 ---
 
-# 🌐 Remote Architecture
+# Remote Architecture
 
-Gulag consists conceptually of two major environments:
+Future versions may contain:
 
 ```text
-Client
-Server
+Gulag Client
+Gulag Server
 ```
 
-The Client is the actual execution environment.
+The Client remains the actual execution environment.
 
 ```text
-                    USER MACHINE
+                  USER MACHINE
 
               ┌─────────────────────┐
               │    Gulag Runtime    │
+              │        Go           │
               │                     │
               │ Tools               │
               │ Agents              │
@@ -834,192 +1183,94 @@ The Client is the actual execution environment.
               │ OS Integration      │
               └──────────┬──────────┘
                          │
-                         │ Secure Connection
+                         │ Optional
                          ▼
               ┌─────────────────────┐
               │    Gulag Server     │
               │                     │
               │ Remote Access       │
               │ Synchronization     │
-              │ User Data           │
+              │ Remote Services     │
               └─────────────────────┘
 ```
 
-The server must not become a mandatory dependency for core functionality.
-
-The client should remain functional when:
-
-```text
-Internet unavailable
-Server unavailable
-LLM unavailable
-Remote services unavailable
-```
+The Server must never become a mandatory dependency for local execution.
 
 ---
 
-# 🪶 Lightweight by Design
+# Desktop UI
 
-Gulag is intended to run on:
-
-* Desktop PCs
-* Laptops
-* Developer workstations
-* Low-power systems
-* Raspberry Pi-class devices
-
-Therefore the core runtime is designed around:
+The first desktop UI is planned using:
 
 ```text
 Rust
-+
-Selective Go
-+
-Optional AI Workers
-+
-Optional Heavy Models
+Slint
 ```
 
-Heavy components must remain optional.
-
-For example:
+The UI communicates with the Go Runtime through a stable API.
 
 ```text
-Core Runtime       Lightweight
-UI                 Lightweight
-Scheduler           Lightweight
-Storage             Lightweight
-Activity Tracking  Lightweight
-
-Vision              Optional
-Whisper             Optional
-LLM                 Optional
-Large Models        Optional
+              Rust / Slint
+                  UI
+                   │
+                   ▼
+              Runtime API
+                   │
+                   ▼
+              Go Runtime
 ```
+
+The UI must not access:
+
+```text
+Registry internals
+Execution internals
+Event bus internals
+Storage internals
+Process manager internals
+```
+
+This makes the UI replaceable.
 
 ---
 
-# 🦀 Technology Direction
+# Repository Structure
 
-## Rust
+The project uses a **polyglot monorepo**.
 
-Rust is the primary implementation language.
+The Core is Go.
 
-Expected responsibilities:
+The desktop UI is Rust/Slint.
 
-* Runtime
-* SDK
-* Tool registry
-* Capability system
-* Dependency resolution
-* Workflow engine
-* Lifecycle management
-* System integration
-* Storage integration
-* Desktop integration
-* Lightweight tools
+Tools may use multiple languages.
 
-## Go
-
-Go may be used where it provides a clear advantage, especially for:
-
-* networking
-* infrastructure
-* telemetry
-* external services
-* selected system workers
-
-Go is not required merely for the sake of polyglot architecture.
-
-## Python
-
-Python is intentionally not the core runtime language.
-
-It may be used for:
-
-* machine learning
-* experimental AI
-* specialized models
-* computer vision
-* speech processing
-* research-oriented components
-
-Python-based components should integrate with Gulag through the Tool contract.
-
----
-
-# 📦 Installation Model
-
-The final product is intended to be distributed as an installable application.
-
-The user should not need to manually assemble:
-
-```text
-Rust
-Go
-Python
-NATS
-DuckDB
-Models
-```
-
-The installer/package manager should handle the required runtime components.
-
-The target experience is:
-
-```text
-Download Gulag
-      ↓
-Install
-      ↓
-Launch
-      ↓
-Runtime starts
-      ↓
-Available Tools are discovered
-      ↓
-Gulag is ready
-```
-
-Optional components and large AI models should be installable separately.
-
----
-
-# 🗂️ Repository Structure
-
-The project is maintained as a **single repository**.
-
-The expected architecture is approximately:
+An initial structure is:
 
 ```text
 gulag/
 │
-├── runtime/
+├── core/
+│   ├── runtime/
 │   ├── registry/
-│   ├── capabilities/
+│   ├── capability/
 │   ├── execution/
 │   ├── lifecycle/
 │   ├── events/
-│   ├── scheduler/
-│   └── context/
+│   ├── messaging/
+│   ├── storage/
+│   └── application/
 │
 ├── sdk/
 │
 ├── protocols/
 │
-├── messaging/
-│
-├── storage/
-│
-├── knowledge/
-│
 ├── tools/
-│   ├── system/
+│   ├── system-info/
+│   ├── system-summary/
 │   ├── filesystem/
 │   ├── activity/
 │   ├── browser/
-│   ├── vscode/
-│   └── integrations/
+│   └── vscode/
 │
 ├── ai/
 │   ├── vision/
@@ -1028,41 +1279,120 @@ gulag/
 │   └── llm/
 │
 ├── agents/
-│   ├── coding/
-│   ├── debugging/
-│   ├── research/
-│   └── productivity/
 │
 ├── workflows/
 │
 ├── ui/
 │   └── desktop/
-│
-├── cli/
+│       ├── Cargo.toml
+│       └── src/
 │
 ├── models/
 │
+├── docs/
+│
 ├── tests/
 │
-└── Cargo.toml
+├── go.mod
+├── go.sum
+└── README.md
 ```
 
-The exact structure may evolve as the runtime matures.
+The exact directory structure may evolve.
+
+The important boundary is:
+
+```text
+Go Core
+    ≠
+Rust UI
+    ≠
+Tool implementations
+```
 
 ---
 
-# 🔐 Example: Safe Lock
+# Technology Direction
 
-Safe Lock is a good example of Gulag's architecture.
+## Go
 
-It requires:
+Go is the primary language for the Core.
+
+Expected responsibilities:
+
+```text
+Runtime
+SDK
+Registry
+Capability System
+Dependency Resolution
+Execution Engine
+Lifecycle
+Event System
+Messaging
+IPC
+Process Management
+Storage Integration
+Application / Installer
+System Integration
+```
+
+Go is especially suitable for:
+
+```text
+Concurrency
+Networking
+IPC
+Process Management
+Services
+Cross-platform infrastructure
+```
+
+---
+
+## Rust
+
+Rust is used where it provides a concrete advantage.
+
+The primary planned responsibility is:
+
+```text
+Desktop UI
+Slint
+```
+
+Rust may also be used for specialized native Tools where required.
+
+Rust is **not a mandatory dependency of the Core Runtime**.
+
+---
+
+## Python
+
+Python is allowed for workloads where its ecosystem provides a strong advantage:
+
+```text
+Machine Learning
+Computer Vision
+Speech
+Research
+Model-specific workloads
+```
+
+Python components should integrate with Gulag as Tools.
+
+---
+
+# Example: Safe Lock
+
+Safe Lock requires:
 
 ```text
 vision.face_identity
 system.screen_lock
 ```
 
-It does not know which implementation provides those capabilities.
+It does not depend on a concrete face recognition implementation.
 
 ```text
                     Safe Lock
@@ -1073,26 +1403,26 @@ It does not know which implementation provides those capabilities.
       vision.face_identity   system.screen_lock
                │                 │
                ▼                 ▼
-        Face Recognition      OS Lock Tool
+       Face Recognition       OS Lock Tool
 ```
 
-Runtime resolves both capabilities.
+The Runtime resolves both capabilities.
 
-If the face recognition implementation changes:
+If the face recognition provider changes:
 
 ```text
 InsightFace
       ↓
-ONNX Model
+ONNX Provider
       ↓
-Another Model
+Another Provider
 ```
 
 Safe Lock remains unchanged.
 
 ---
 
-# 🎙️ Example: Voice Command
+# Example: Voice Command
 
 The user says:
 
@@ -1110,20 +1440,24 @@ Speech-to-Text Tool
 voice.command.received
     │
     ▼
-Agent / Intent Resolver
+Intent Resolver
     │
     ▼
 system.screen_lock
     │
     ▼
-OS
+Operating System
 ```
 
-If the LLM is unavailable, a deterministic command resolver may still execute predefined commands.
+The intent resolver may use an LLM.
+
+But it does not have to.
+
+Deterministic commands should remain possible without an LLM.
 
 ---
 
-# 👨‍💻 Example: Developer Activity
+# Example: Developer Activity
 
 A developer starts working in VSCode.
 
@@ -1141,7 +1475,7 @@ Activity Storage     Workflow
                     Notion Tool
 ```
 
-At the same time an Agent may consume the same event:
+An Agent may independently consume the same event:
 
 ```text
 activity.vscode.started
@@ -1153,195 +1487,82 @@ Productivity Agent
 Context Update
 ```
 
-Multiple independent consumers can react to the same event.
+Multiple consumers can react to the same event.
 
 ---
 
-# 🚀 Long-Term Possibilities
+# Installation Model
 
-Because Gulag is runtime-oriented, future capabilities are not restricted to a fixed feature list.
+The final product should be distributed as an installable application.
 
-Possible components include:
-
-### Developer Intelligence
+The user should not need to manually install and configure:
 
 ```text
-Code Agent
-Debugging Agent
-Code Review Agent
-Git Agent
-Repository Analyzer
-Documentation Agent
+Go
+Rust
+Python
+NATS
+Databases
+AI Models
 ```
 
-### System Intelligence
+The target experience is:
 
 ```text
-System Monitor
-Process Manager
-Network Monitor
-Battery Optimizer
-Safe Lock
-Security Monitor
+Download Gulag
+      ↓
+Install
+      ↓
+Launch
+      ↓
+Runtime starts
+      ↓
+Tools are discovered
+      ↓
+Gulag is ready
 ```
 
-### Personal Productivity
+Optional components and large AI models should be installed separately.
+
+---
+
+# Failure Isolation
+
+A failing Tool must not automatically bring down the entire system.
+
+For example:
 
 ```text
-Calendar
-Task Manager
-Reminder
-Time Tracker
-Focus Manager
-Daily Report
+Telegram Tool       ❌
+        │
+        ├── Runtime          ✅
+        ├── Activity         ✅
+        ├── Safe Lock        ✅
+        └── Desktop UI       ✅
 ```
 
-### AI
+This becomes especially important for:
 
 ```text
-LLM
-Vision
-Speech
-OCR
-Embeddings
-Local Models
-Cloud Models
-```
-
-### Integrations
-
-```text
-GitHub
-GitLab
-Notion
-Slack
-Discord
-Telegram
-Jira
-Google Calendar
-```
-
-### Dynamic Automation
-
-```text
-Workflow Builder
-Event Router
-Scheduler
-Condition Engine
-Parallel Execution
-LLM-driven Automation
+Out-of-process Tools
+AI Models
+External Integrations
+Network Services
 ```
 
 ---
 
-# 🛣️ Roadmap
-
-The implementation should progress from the runtime outward.
-
-## Phase 1 — Runtime Foundation
-
-* [ ] Core Runtime
-* [ ] Tool Manifest
-* [ ] Tool Registry
-* [ ] Capability Registry
-* [ ] Dependency Resolver
-* [ ] Tool Lifecycle
-* [ ] Execution API
-* [ ] Event System
-* [ ] Gulag SDK
-
-## Phase 2 — Process Architecture
-
-* [ ] In-process Tool execution
-* [ ] Out-of-process Tool execution
-* [ ] IPC abstraction
-* [ ] NATS transport
-* [ ] Process health monitoring
-* [ ] Crash recovery
-* [ ] Graceful shutdown
-
-## Phase 3 — Core Tools
-
-* [ ] Filesystem
-* [ ] OS control
-* [ ] Screen locking
-* [ ] Scheduler
-* [ ] Activity tracking
-* [ ] Application detection
-* [ ] VSCode integration
-* [ ] Browser activity
-
-## Phase 4 — AI Runtime
-
-* [ ] Vision Tool
-* [ ] Face detection
-* [ ] Face recognition
-* [ ] Speech-to-text
-* [ ] Embeddings
-* [ ] LLM abstraction
-* [ ] Local model support
-* [ ] Remote model support
-
-## Phase 5 — Agents
-
-* [ ] Agent runtime
-* [ ] Coding Agent
-* [ ] Research Agent
-* [ ] Productivity Agent
-* [ ] Context-aware execution
-* [ ] Tool selection
-
-## Phase 6 — Dynamic Workflows
-
-* [ ] Workflow engine
-* [ ] Conditions
-* [ ] Branches
-* [ ] Parallel execution
-* [ ] Scheduling
-* [ ] Event triggers
-* [ ] Dynamic workflow generation
-
-## Phase 7 — Knowledge
-
-* [ ] User knowledge
-* [ ] Project knowledge
-* [ ] Knowledge graph
-* [ ] Long-term memory
-* [ ] Context retrieval
-* [ ] Behavior adaptation
-
-## Phase 8 — Remote Platform
-
-* [ ] Gulag Server
-* [ ] Remote client
-* [ ] Secure transport
-* [ ] Mobile application
-* [ ] Remote UI
-* [ ] Synchronization
-
-## Phase 9 — Distribution
-
-* [ ] Linux packaging
-* [ ] Windows packaging
-* [ ] macOS packaging
-* [ ] Raspberry Pi support
-* [ ] Component management
-* [ ] Model management
-* [ ] Auto-update
-
----
-
-# 🧭 Design Invariants
+# Design Invariants
 
 These rules are fundamental to Gulag.
 
-### 1. Tools must not depend on concrete Tools.
+### 1. Tools depend on capabilities.
 
 ```text
 Tool → Capability
 ```
 
-not:
+Not:
 
 ```text
 Tool → Concrete Tool
@@ -1349,7 +1570,24 @@ Tool → Concrete Tool
 
 ---
 
-### 2. Tools must not directly depend on NATS.
+### 2. Registry does not execute Tools.
+
+```text
+Registry → Discovery
+Execution → Execution
+```
+
+---
+
+### 3. Runtime owns lifecycle.
+
+Tools implement behavior.
+
+Runtime manages their lifecycle.
+
+---
+
+### 4. Tools do not depend directly on NATS.
 
 ```text
 Tool
@@ -1358,12 +1596,14 @@ SDK
  ↓
 Runtime
  ↓
+Messaging
+ ↓
 Transport
 ```
 
 ---
 
-### 3. Agent is a Tool.
+### 5. Agent is a Tool.
 
 ```text
 Agent = Tool + Reasoning
@@ -1371,7 +1611,7 @@ Agent = Tool + Reasoning
 
 ---
 
-### 4. Workflow is a Tool.
+### 6. Workflow is a Tool.
 
 ```text
 Workflow = Tool + Composition
@@ -1379,7 +1619,7 @@ Workflow = Tool + Composition
 
 ---
 
-### 5. LLM is optional.
+### 7. LLM is optional.
 
 ```text
 LLM ≠ Runtime
@@ -1387,7 +1627,7 @@ LLM ≠ Runtime
 
 ---
 
-### 6. UI is replaceable.
+### 8. UI is replaceable.
 
 ```text
 UI ≠ Runtime
@@ -1395,7 +1635,7 @@ UI ≠ Runtime
 
 ---
 
-### 7. Remote Server is optional for core execution.
+### 9. Server is optional.
 
 ```text
 Client ≠ Server dependency
@@ -1403,64 +1643,301 @@ Client ≠ Server dependency
 
 ---
 
-### 8. Adding a Tool should not require modifying the Runtime.
+### 10. Tool language is independent from Core language.
+
+```text
+Core = Go
+
+Tool = Go / Rust / Python / Other
+```
+
+---
+
+### 11. Adding a Tool must not require modifying the Runtime.
 
 This is one of the most important architectural invariants.
 
 ---
 
-# 🎯 What Gulag Is Not
+### 12. Core must work offline.
+
+The Runtime must not require:
+
+```text
+Internet
+LLM
+NATS
+Remote Server
+```
+
+for basic operation.
+
+---
+
+# What Gulag Is Not
 
 Gulag is not:
 
 * just a chatbot
 * just an LLM wrapper
 * just an Agent framework
-* just a plugin system
+* just a plugin marketplace
 * just an automation engine
 * just a desktop application
 * just a monitoring application
 * just a collection of AI models
 
-Gulag is the **runtime that allows all of these capabilities to coexist and interact as independent components.**
+Gulag is the **runtime that allows these capabilities to coexist as independent components.**
 
 ---
 
-# 🌌 The End Goal
+# Roadmap
 
-The long-term goal is to make Gulag capable of evolving with the user.
+## Phase 1 — Go Runtime Foundation
 
-A user should be able to say:
+* [ ] Go module
+* [ ] Core Runtime
+* [ ] Tool Contract
+* [ ] Tool Registry
+* [ ] Capability System
+* [ ] Dependency Resolver
+* [ ] Execution Engine
+* [ ] Lifecycle Management
+* [ ] Event System
+* [ ] Messaging Abstraction
+* [ ] SDK
+* [ ] Storage Abstraction
+* [ ] Example Tools
+* [ ] Integration Tests
 
-> "Whenever I start working on this project, track my activity, keep an eye on my focus time, summarize what I accomplished, and put the summary in Notion at the end of the day."
+---
 
-Gulag should be able to:
+## Phase 2 — Process Architecture
+
+* [ ] In-process Tools
+* [ ] Out-of-process Tools
+* [ ] Process Supervisor
+* [ ] IPC abstraction
+* [ ] Health Monitoring
+* [ ] Crash Detection
+* [ ] Crash Recovery
+* [ ] Graceful Shutdown
+* [ ] Dependency-aware Startup
+
+---
+
+## Phase 3 — Core Tools
+
+* [ ] System Information
+* [ ] Filesystem
+* [ ] OS Control
+* [ ] Screen Lock
+* [ ] Scheduler
+* [ ] Activity Tracking
+* [ ] Application Detection
+* [ ] VSCode Integration
+* [ ] Browser Activity
+
+---
+
+## Phase 4 — Desktop Application
+
+* [ ] Rust / Slint UI
+* [ ] Runtime API
+* [ ] Application Shell
+* [ ] Tool Management
+* [ ] Runtime Monitoring
+* [ ] Configuration UI
+
+---
+
+## Phase 5 — AI
+
+* [ ] Vision Tools
+* [ ] Face Detection
+* [ ] Face Recognition
+* [ ] Speech-to-Text
+* [ ] Embeddings
+* [ ] LLM Abstraction
+* [ ] Local Models
+* [ ] Remote Models
+
+---
+
+## Phase 6 — Agents
+
+* [ ] Agent Runtime
+* [ ] Coding Agent
+* [ ] Research Agent
+* [ ] Productivity Agent
+* [ ] Context-aware Execution
+* [ ] Tool Selection
+
+---
+
+## Phase 7 — Workflows
+
+* [ ] Workflow Engine
+* [ ] Conditions
+* [ ] Branches
+* [ ] Parallel Execution
+* [ ] Scheduling
+* [ ] Event Triggers
+* [ ] Dynamic Workflow Generation
+
+---
+
+## Phase 8 — Knowledge
+
+* [ ] User Knowledge
+* [ ] Project Knowledge
+* [ ] Long-term Memory
+* [ ] Knowledge Graph
+* [ ] Context Retrieval
+* [ ] Behavior Adaptation
+
+---
+
+## Phase 9 — Remote Platform
+
+* [ ] Gulag Server
+* [ ] Remote Access
+* [ ] Secure Transport
+* [ ] Synchronization
+* [ ] Mobile Application
+* [ ] Remote UI
+
+---
+
+## Phase 10 — Distribution
+
+* [ ] Linux Packaging
+* [ ] Windows Packaging
+* [ ] macOS Packaging
+* [ ] Raspberry Pi Support
+* [ ] Component Management
+* [ ] Model Management
+* [ ] Auto Update
+
+---
+
+# Current Project Status
+
+The current implementation is being rebuilt around the **Go Runtime architecture**.
+
+The previous Rust Runtime prototype has been rolled back.
+
+The new foundation will establish:
 
 ```text
-Understand the request
-        ↓
-Inspect available capabilities
-        ↓
-Inspect user/project knowledge
-        ↓
-Select appropriate Tools
-        ↓
-Create or modify a Workflow
-        ↓
-Execute the Workflow
-        ↓
-Observe its results
-        ↓
-Learn from the resulting context
+Go Core
+ │
+ ├── Runtime
+ ├── SDK
+ ├── Registry
+ ├── Capability System
+ ├── Dependency Resolution
+ ├── Execution
+ ├── Lifecycle
+ ├── Events
+ ├── Messaging
+ ├── Storage
+ └── Application
 ```
 
-without the Gulag Runtime itself needing to be modified.
+The desktop UI will remain a separate Rust/Slint project.
 
-That is the fundamental idea behind Gulag.
+The first implementation target is intentionally small.
+
+The first successful end-to-end scenario will be:
+
+```text
+Tool A
+   │
+   ▼
+Register
+   │
+   ▼
+Capability
+   │
+   ▼
+Tool B requires Capability
+   │
+   ▼
+Dependency Resolution
+   │
+   ▼
+Execution
+   │
+   ▼
+Event
+   │
+   ▼
+Subscriber
+```
+
+This foundation must work without:
+
+```text
+NATS
+LLM
+Internet
+Remote Server
+Python
+Rust Core
+```
 
 ---
 
-# 🧠 Philosophy
+# First Example
+
+The first example Tools are intentionally simple.
+
+## `system.info`
+
+Provides:
+
+```text
+system.info
+```
+
+Possible output:
+
+```text
+OS
+Architecture
+Hostname
+CPU Count
+Memory
+```
+
+## `system.summary`
+
+Requires:
+
+```text
+system.info
+```
+
+It must consume the capability rather than importing the implementation of `system.info`.
+
+This proves the core architectural principle:
+
+```text
+system.summary
+      │
+      │ requires
+      ▼
+system.info
+      │
+      │ provides
+      ▼
+system.info capability
+```
+
+---
+
+# Philosophy
 
 > **The Runtime should remain stable while the intelligence around it evolves.**
 
@@ -1478,47 +1955,62 @@ External services can change.
 
 Even the LLM can change.
 
-The Runtime remains the stable foundation that connects everything together.
+The Runtime remains the stable foundation connecting them together.
 
 ---
 
-# 📜 Project Status
+# End Goal
 
-Gulag is currently in the **early architecture and runtime development stage**.
+The long-term goal is for Gulag to evolve with its user.
 
-The current implementation contains early Rust-based work around:
+A user should eventually be able to say:
 
-* Gulag Core
-* Slint UI
-* Camera access
-* Face detection
-* Face recognition
-* Identity management
-* Local model execution
-* Vision processing
+> "Whenever I start working on this project, track my activity, keep an eye on my focus time, summarize what I accomplished, and put the summary in Notion at the end of the day."
 
-The architecture is actively evolving toward the full Dynamic Runtime described above.
+Gulag should be able to:
+
+```text
+Understand the request
+        ↓
+Inspect available capabilities
+        ↓
+Inspect user/project context
+        ↓
+Select appropriate Tools
+        ↓
+Create or modify a Workflow
+        ↓
+Execute the Workflow
+        ↓
+Observe results
+        ↓
+Update context
+```
+
+without modifying the Core Runtime.
+
+That is the fundamental idea behind Gulag.
 
 ---
 
-# 🤝 Contributing
+# Contributing
 
-Gulag is intended to become an extensible platform.
-
-Contributions should respect the core architectural principles:
+Contributions should respect the architectural invariants:
 
 1. Keep Tools decoupled.
 2. Prefer capabilities over concrete dependencies.
 3. Keep the Runtime generic.
 4. Keep heavy workloads isolated.
-5. Avoid making the LLM a mandatory dependency.
+5. Keep LLM optional.
 6. Keep the system local-first.
-7. Prefer Rust for core infrastructure.
-8. Keep interfaces stable and implementations replaceable.
+7. Keep the UI independent from the Runtime.
+8. Keep Tool implementation language-independent.
+9. Keep interfaces stable.
+10. Avoid unnecessary abstraction.
 
 ---
 
-# 📄 License
+# License
 
 License information will be added as the project matures.
 
